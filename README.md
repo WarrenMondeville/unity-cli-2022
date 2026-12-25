@@ -87,13 +87,36 @@ unity --version
 
 ## 二、在 Unity 2022 工程中安装 Pipeline 包
 
-`com.unity.pipeline` 官方包面向 Unity 6.0+，Unity 2022 工程无法通过 `unity pipeline install` 或 Package Manager 在线安装。请使用本仓库已适配的包：
+`com.unity.pipeline` 官方包面向 Unity 6.0+，Unity 2022 工程无法通过 `unity pipeline install` 或 Package Manager 在线安装。请使用本仓库已适配的包，任选以下一种方式安装。
+
+### 方式 A：Package Manager 从 Git URL 添加
+
+1. 在 Unity 2022.3 中打开工程，打开 **Window → Package Manager**。
+2. 点击左上角 `+` → **Add package from git URL...**，粘贴并点击 Add：
+
+   ```
+   https://github.com/WarrenMondeville/unity-cli-2022.git?path=/com.unity.pipeline
+   ```
+
+   > 本仓库的包位于 `com.unity.pipeline` 子目录，必须带 `?path=/com.unity.pipeline`；可在末尾追加 `#main` 或提交哈希固定版本。
+3. 也可在 `Packages/manifest.json` 的 `dependencies` 中直接加入同一 URL（等效），保存后等待 Unity 解析完成：
+
+   ```json
+   "com.unity.pipeline": "https://github.com/WarrenMondeville/unity-cli-2022.git?path=/com.unity.pipeline"
+   ```
+4. 需要本机已安装 Git 并在 PATH 中，且网络可访问 GitHub（私有/受限网络需配置凭据或代理）。
+5. 解析完成后继续执行下方「打开工程并验证连接」。
+
+### 方式 B：复制到工程 Packages 目录（离线可用）
 
 1. 将仓库内整个 `com.unity.pipeline` 目录复制到工程 `Packages/com.unity.pipeline`。
    - 目录名必须严格为 `com.unity.pipeline`，不能带 `@` 等后缀（如 `com.unity.pipeline@a1b2c3d4`）；否则即使 Pipeline Server 能启动，CLI 仍可能无法识别。
    - 作为 embedded 包放入 `Packages/` 后无需修改 `manifest.json`，`packages-lock.json` 会以 `file:Packages/com.unity.pipeline` 记录。
-2. 用 Unity 2022.3 打开工程并等待脚本编译完成，Pipeline Server 随编辑器自动启动（Editor 端口 `7800-7849`，开发版 Player 端口 `7900-7949`）。
-3. 验证连接：
+
+### 打开工程并验证连接
+
+1. 用 Unity 2022.3 打开工程并等待脚本编译完成，Pipeline Server 随编辑器自动启动（Editor 端口 `7800-7849`，开发版 Player 端口 `7900-7949`）。
+2. 验证连接：
 
 ```powershell
 unity status --until-ready        # 等待并列出 Editor：端口、状态、工程、版本、PID
