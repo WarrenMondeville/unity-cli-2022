@@ -2,13 +2,13 @@
 
 > [认识 Unity CLI：在终端里操作 Unity](https://unity.com/cn/blog/meet-the-unity-cli)
 
-本仓库用于在 **Unity 2022** 工程中启用 Unity CLI 与 `com.unity.pipeline`，包含两个独立子项目：
+本仓库用于在 **Unity 2022** 工程中启用 Unity CLI 与 `com.unity.pipeline`。只需把 `com.unity.pipeline` 一个目录放入工程的 `Packages/com.unity.pipeline`，即可**完全离线**完成安装（Pipeline 包、CLI 便携版与操作规范都在其中）：
 
 | 路径 | 说明 |
 |------|------|
-| `cli/` | Unity CLI 独立子项目：Windows x64 便携版 `unity.exe`（`1.0.0-beta.13`）与官方安装脚本，详见 [cli/README.md](cli/README.md) |
-| `com.unity.pipeline/` | 已适配 Unity 2022 的 Pipeline 包（`1.2.0`），放入工程 `Packages/com.unity.pipeline` 使用 |
-| `UNITY-GUIDE.md` | Agent 进行 Unity 开发时的操作规范 |
+| `com.unity.pipeline/` | 唯一需要放入工程的目录：已适配 Unity 2022 的 Pipeline 包（`1.2.0`） |
+| `com.unity.pipeline/cli/` | 包内自带的 Unity CLI：Windows x64 便携版 `unity.exe`（`1.0.0-beta.13`）与安装脚本，详见 [cli/README.md](com.unity.pipeline/cli/README.md) |
+| `com.unity.pipeline/UNITY-GUIDE.md` | 包内自带的 Agent 操作规范 |
 
 已验证环境：Windows 11 + Unity 2022.3.62f3 + Unity CLI `1.0.0-beta.13`。
 
@@ -16,34 +16,36 @@
 
 ## 一、安装 Unity CLI
 
-### 方式 A：使用仓库内便携版（Windows，免安装）
+> 把 `com.unity.pipeline` 放入工程后，CLI 已随包提供，可直接使用 `Packages\com.unity.pipeline\cli\unity.exe`，无需额外安装。以下命令路径以仓库根目录为例。
 
-`cli/unity.exe` 是 Windows x64 便携版，无需运行安装器、不修改用户 PATH：
+### 方式 A：使用包内便携版（Windows，免安装、离线可用）
+
+`com.unity.pipeline/cli/unity.exe` 是 Windows x64 便携版，无需运行安装器、不修改用户 PATH：
 
 ```powershell
-.\cli\unity.exe --version
+.\com.unity.pipeline\cli\unity.exe --version
 # 1.0.0-beta.13
 ```
 
 当前 PowerShell 会话中直接使用 `unity` 命令：
 
 ```powershell
-$env:Path = "$PWD\cli;$env:Path"
+$env:Path = "$PWD\com.unity.pipeline\cli;$env:Path"
 unity --version
 ```
 
-长期使用可自行将 `cli` 目录加入 PATH。
+长期使用可自行将 `com.unity.pipeline\cli` 目录加入 PATH。
 
-### 方式 B：使用仓库内安装脚本（Windows / macOS / Linux）
+### 方式 B：使用包内安装脚本（Windows / macOS / Linux）
 
 ```powershell
 # Windows（PowerShell）
-powershell -ExecutionPolicy Bypass -File .\cli\install.ps1 -Target 1.0.0-beta.13
+powershell -ExecutionPolicy Bypass -File .\com.unity.pipeline\cli\install.ps1 -Target 1.0.0-beta.13
 ```
 
 ```bash
 # macOS / Linux
-UNITY_CLI_VERSION=1.0.0-beta.13 bash ./cli/install.sh
+UNITY_CLI_VERSION=1.0.0-beta.13 bash ./com.unity.pipeline/cli/install.sh
 ```
 
 - 安装脚本会从 Unity CDN 下载指定版本并校验 SHA-256。
@@ -87,7 +89,7 @@ unity --version
 
 ## 二、在 Unity 2022 工程中安装 Pipeline 包
 
-`com.unity.pipeline` 官方包面向 Unity 6.0+，Unity 2022 工程无法通过 `unity pipeline install` 或 Package Manager 在线安装。请使用本仓库已适配的包，任选以下一种方式安装。
+`com.unity.pipeline` 官方包面向 Unity 6.0+，Unity 2022 工程无法通过 `unity pipeline install` 或 Package Manager 在线安装。请使用本仓库已适配的包（包内已包含 CLI 便携版 `cli/unity.exe` 与 `UNITY-GUIDE.md`，安装后即可离线使用），任选以下一种方式安装。
 
 ### 方式 A：Package Manager 从 Git URL 添加
 
@@ -98,7 +100,7 @@ unity --version
    https://github.com/WarrenMondeville/unity-cli-2022.git?path=/com.unity.pipeline
    ```
 
-   > 本仓库的包位于 `com.unity.pipeline` 子目录，必须带 `?path=/com.unity.pipeline`；可在末尾追加 `#main` 或提交哈希固定版本。
+   > 本仓库的包位于 `com.unity.pipeline` 子目录，必须带 `?path=/com.unity.pipeline`；可在末尾追加 `#main` 或提交哈希固定版本。安装后 CLI 与规范位于 `Library/PackageCache/com.unity.pipeline@<hash>/cli/unity.exe` 与 `.../UNITY-GUIDE.md`。
 3. 也可在 `Packages/manifest.json` 的 `dependencies` 中直接加入同一 URL（等效），保存后等待 Unity 解析完成：
 
    ```json
@@ -112,11 +114,12 @@ unity --version
 1. 将仓库内整个 `com.unity.pipeline` 目录复制到工程 `Packages/com.unity.pipeline`。
    - 目录名必须严格为 `com.unity.pipeline`，不能带 `@` 等后缀（如 `com.unity.pipeline@a1b2c3d4`）；否则即使 Pipeline Server 能启动，CLI 仍可能无法识别。
    - 作为 embedded 包放入 `Packages/` 后无需修改 `manifest.json`，`packages-lock.json` 会以 `file:Packages/com.unity.pipeline` 记录。
+   - 复制后工程内即包含 CLI（`Packages\com.unity.pipeline\cli\unity.exe`）与 `Packages\com.unity.pipeline\UNITY-GUIDE.md`，无需其他文件即可离线使用。
 
 ### 打开工程并验证连接
 
 1. 用 Unity 2022.3 打开工程并等待脚本编译完成，Pipeline Server 随编辑器自动启动（Editor 端口 `7800-7849`，开发版 Player 端口 `7900-7949`）。
-2. 验证连接：
+2. 验证连接（下例假设 `unity` 已在 PATH 中；否则改用 `Packages\com.unity.pipeline\cli\unity.exe` 或仓库内 `.\\com.unity.pipeline\\cli\\unity.exe`）：
 
 ```powershell
 unity status --until-ready        # 等待并列出 Editor：端口、状态、工程、版本、PID
@@ -133,6 +136,8 @@ unity command editor status       # 确认 Pipeline Server 可响应
 ---
 
 ## 三、使用 Unity CLI 驱动 Unity 2022
+
+> 以下命令中的 `unity` 若未加入 PATH，请替换为包内路径：工程中为 `Packages\com.unity.pipeline\cli\unity.exe`，仓库中为 `.\com.unity.pipeline\cli\unity.exe`。
 
 ### 指定目标 Editor
 
@@ -208,8 +213,8 @@ unity command --runtime-path "C:\Builds\MyGame" runtime status
 
 安装 `com.unity.pipeline` 后，让 AI：
 
-1. 安装技能：`npx skills add Unity-Technologies/skills --skill unity-pipeline`（仓库内 `com.unity.pipeline/.claude/skills/unity-pipeline` 也包含一份技能说明，可按需复制到工程的 `.claude/skills/`）
-2. 将仓库根目录的 [UNITY-GUIDE.md](UNITY-GUIDE.md) 复制到工程根目录。
+1. 安装技能：`npx skills add Unity-Technologies/skills --skill unity-pipeline`（包内 `com.unity.pipeline/.claude/skills/unity-pipeline` 也包含一份技能说明，可按需复制到工程的 `.claude/skills/`，无需联网）
+2. 操作规范 [UNITY-GUIDE.md](com.unity.pipeline/UNITY-GUIDE.md) 已随包提供（`Packages/com.unity.pipeline/UNITY-GUIDE.md`）；将其复制到工程根目录，或在 `AGENTS.md` / `CLAUDE.md` 中直接引用包内路径。
 3. 在 `AGENTS.md` 或 `CLAUDE.md` 中加入：
 
    ```markdown
